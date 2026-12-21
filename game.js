@@ -169,7 +169,7 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--grid').trim() || '#22222e';
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -300,5 +300,27 @@ document.addEventListener('keydown', e => {
 });
 
 restartBtn.addEventListener('click', init);
+
+// ---- Tema claro/oscuro ----
+const themeBtn = document.getElementById('theme-toggle');
+
+function applyTheme(theme, save) {
+  document.documentElement.dataset.theme = theme;
+  const isDark = theme === 'dark';
+  themeBtn.textContent = isDark ? '☀️' : '🌙';
+  themeBtn.setAttribute('aria-label', isDark ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro');
+  if (save) {
+    try { localStorage.setItem('theme', theme); } catch (e) {}
+  }
+  // Redibujar (también con el juego en pausa o terminado)
+  if (current) { draw(); drawNext(); }
+}
+
+themeBtn.addEventListener('click', () => {
+  applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark', true);
+  themeBtn.blur(); // evita que Space/Enter vuelvan a activar el botón durante el juego
+});
+
+applyTheme(document.documentElement.dataset.theme || 'dark', false);
 
 init();
